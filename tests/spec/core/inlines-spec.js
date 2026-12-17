@@ -776,4 +776,35 @@ describe("Core - Inlines", () => {
     expect(link.dataset.xrefType).toBe("element");
     expect(link.dataset.lt).toBe("iframe");
   });
+
+  it("supports !!type before |text when the text comes after the type", async () => {
+    const body = `
+      <section>
+        <p id="test">[^ iframe|the iframe element!!element ^]</p>
+      </section>
+    `;
+    const config = { xref: ["HTML"] };
+    const doc = await makeRSDoc(makeStandardOps(config, body));
+    const link = doc.querySelector("#test code a");
+    expect(link).toBeTruthy();
+    expect(link.textContent).toBe("the iframe element");
+    expect(link.dataset.xrefType).toBe("element");
+    expect(link.dataset.lt).toBe("iframe");
+  });
+
+  it("renders Markdown code in the |text display override of [^element^]", async () => {
+    const body = `
+      <section>
+        <p id="test">[^ iframe|the \`iframe\` element ^]</p>
+      </section>
+    `;
+    const config = { xref: ["HTML"] };
+    const doc = await makeRSDoc(makeStandardOps(config, body));
+    const link = doc.querySelector("#test code a");
+    expect(link).toBeTruthy();
+    expect(link.querySelector("code")).toBeTruthy();
+    expect(link.querySelector("code")?.textContent).toBe("iframe");
+    expect(link.textContent).toBe("the iframe element");
+    expect(link.dataset.lt).toBe("iframe");
+  });
 });

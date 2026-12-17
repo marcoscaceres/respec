@@ -138,7 +138,7 @@ function inlineElementMatches(matched) {
   })();
 
   const xrefType = typeHint || inferredType;
-  const content = displayText || textContent;
+  const content = displayText ? processInlineContent(displayText) : textContent;
   const lt = displayText ? textContent : null;
   return html`<code
     ><a
