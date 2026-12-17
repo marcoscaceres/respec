@@ -202,7 +202,6 @@ function getRequestEntry(elem) {
   };
 }
 
-/** @param {HTMLElement} elem */
 /**
  * @param {HTMLElement} elem
  * @param {{ isIDL?: boolean }} [options]
