@@ -482,7 +482,11 @@ async function rollback(version, mainHead, ghPagesHead, initialBranch) {
     } catch {
       console.log(colors.red("  Failed to reset gh-pages — check manually."));
     } finally {
-      await git("switch main");
+      try {
+        await git("switch main");
+      } catch {
+        // best effort
+      }
     }
   }
   try {
