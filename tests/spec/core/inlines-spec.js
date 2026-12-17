@@ -777,7 +777,7 @@ describe("Core - Inlines", () => {
     expect(link.dataset.lt).toBe("iframe");
   });
 
-  it("supports !!type before |text when the text comes after the type", async () => {
+  it("supports |text before !!type in [^element^]", async () => {
     const body = `
       <section>
         <p id="test">[^ iframe|the iframe element!!element ^]</p>
