@@ -422,11 +422,12 @@ async function preflight() {
 
 /**
  * Runs a command interactively (stdio inherited), needed for npm publish OTP.
- * @param {string} cmd
+ * @param {string} program
+ * @param {string[]} args
  * @returns {Promise<void>}
  */
-function toSpawnPromise(cmd) {
-  const [program, ...args] = cmd.split(" ");
+function toSpawnPromise(program, args) {
+  const cmd = [program, ...args].join(" ");
   console.log(colors.cyan(`Run: ${cmd}`));
   if (DEBUG) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -586,7 +587,7 @@ const run = async () => {
 
     // 7. Publish to npm (interactive for OTP auth)
     console.log(colors.green(" Publishing to npm... 📡"));
-    await toSpawnPromise("npm publish");
+    await toSpawnPromise("npm", ["publish"]);
 
     // 8. Create GitHub Release (triggers W3C CDN sync)
     console.log(colors.green(" Creating GitHub Release... 📡"));
