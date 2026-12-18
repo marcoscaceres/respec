@@ -718,6 +718,7 @@ describe("Core - Inlines", () => {
     expect(basic).toBeTruthy();
     expect(basic.dataset.linkType).toBe("http-header");
     expect(basic.textContent).toBe("Content-Type");
+    expect(basic.getAttribute("href")).toBe("#dfn-content-type");
 
     const display = doc.querySelector("#display code a");
     expect(display).toBeTruthy();
@@ -740,6 +741,36 @@ describe("Core - Inlines", () => {
     const warnings = warningFilters.filter("core/inlines")(doc);
     expect(warnings).toHaveSize(1);
     expect(warnings[0].message).toContain("!!nonsense");
+  });
+
+  it("accepts valid !!http-header type in [: :] shorthand without warning", async () => {
+    const body = `
+      <section>
+        <dfn data-dfn-type="http-header">Content-Type</dfn>
+        <p id="test">[: Content-Type!!http-header :]</p>
+      </section>
+    `;
+    const doc = await makeRSDoc(makeStandardOps(null, body));
+    const link = doc.querySelector("#test code a");
+    expect(link).toBeTruthy();
+    expect(link.dataset.linkType).toBe("http-header");
+    expect(link.textContent).toBe("Content-Type");
+    expect(link.getAttribute("href")).toBe("#dfn-content-type");
+    const warnings = warningFilters.filter("core/inlines")(doc);
+    expect(warnings).toHaveSize(0);
+  });
+
+  it("warns on empty !! type hint in [: :] shorthand", async () => {
+    const body = `
+      <section>
+        <dfn data-dfn-type="http-header">Content-Type</dfn>
+        <p id="test">[: Content-Type!! :]</p>
+      </section>
+    `;
+    const doc = await makeRSDoc(makeStandardOps(null, body));
+    const warnings = warningFilters.filter("core/inlines")(doc);
+    expect(warnings).toHaveSize(1);
+    expect(warnings[0].message).toContain("Only `!!http-header` is valid");
   });
 
   it("warns on empty [: :] shorthand", async () => {

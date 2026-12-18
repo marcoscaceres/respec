@@ -166,13 +166,13 @@ function inlineHttpHeaderMatches(matched) {
     return html`<code><a data-link-type="http-header"></a></code>`;
   }
 
-  let typeHint = "";
+  let typeHint = null;
   if (content.includes("!!")) {
     [content, typeHint] = content.split("!!", 2);
     content = content.trim();
     typeHint = typeHint.trim();
   }
-  if (typeHint && typeHint !== "http-header") {
+  if (typeHint !== null && typeHint !== "http-header") {
     showWarning(
       `Unrecognized type hint \`!!${typeHint}\` in \`[: ${matched.slice(2, -2).trim()} :]\`. ` +
         `Only \`!!http-header\` is valid.`,
