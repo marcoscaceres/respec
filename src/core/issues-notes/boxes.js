@@ -1,7 +1,8 @@
 // @ts-check
 // Handles issue/note/warning/advisement box processing for core/issues-notes.
-import { addId, showWarning } from "../utils.js";
+import { createIssueNumberGetter, linkNumberedIssue } from "./issues.js";
 import { createIssueSummaryEntry, makeIssueSectionSummary } from "./summary.js";
+import { addId } from "../utils.js";
 import { createLabelsGroup } from "./github-issues.js";
 import { html } from "../import-maps.js";
 
@@ -14,8 +15,6 @@ import { html } from "../import-maps.js";
  * @property {string} displayType
  * @property {boolean} isFeatureAtRisk
  */
-
-const name = "core/issues-notes";
 
 /**
  * @param {HTMLElement[]} ins
@@ -37,7 +36,6 @@ export function handleIssues(ins, ghIssues, conf, l10n) {
     const { type, displayType, isFeatureAtRisk } = getIssueType(inno, l10n);
     const isIssue = type === "issue";
     const isInline = inno.localName === "span";
-    const { number: dataNum } = inno.dataset;
     const report = {
       type,
       inline: isInline,
@@ -71,24 +69,14 @@ export function handleIssues(ins, ghIssues, conf, l10n) {
         if (report.number !== undefined) {
           text += ` ${report.number}`;
         }
-        if (inno.dataset.hasOwnProperty("number")) {
-          const link = linkToIssueTracker(dataNum ?? "", conf, {
-            isFeatureAtRisk,
-          });
-          if (link) {
-            title.before(link);
-            link.append(title);
-          }
-          title.classList.add("issue-number");
-          ghIssue = ghIssues.get(dataNum ?? "");
-          if (!ghIssue) {
-            const msg = `Failed to fetch issue number ${dataNum}.`;
-            showWarning(msg, name);
-          }
-          if (ghIssue && !report.title) {
-            report.title = ghIssue.title;
-          }
-        }
+        ghIssue = linkNumberedIssue({
+          inno,
+          title,
+          report,
+          ghIssues,
+          conf,
+          isFeatureAtRisk,
+        });
         issueList.append(createIssueSummaryEntry(l10n.issue, report, div.id));
       }
       title.textContent = text;
@@ -119,32 +107,6 @@ export function handleIssues(ins, ghIssues, conf, l10n) {
     l10n.issue_summary,
     l10n.no_issues_in_spec
   );
-}
-
-/**
- * @returns {(element: HTMLElement) => number | undefined}
- */
-function createIssueNumberGetter() {
-  if (document.querySelector(".issue[data-number]")) {
-    /**
-     * @param {HTMLElement} element
-     */
-    return element => {
-      if (element.dataset.number) {
-        return Number(element.dataset.number);
-      }
-    };
-  }
-
-  let issueNumber = 0;
-  /**
-   * @param {HTMLElement} element
-   */
-  return element => {
-    if (element.classList.contains("issue") && element.localName !== "span") {
-      return ++issueNumber;
-    }
-  };
 }
 
 /**
@@ -179,18 +141,4 @@ function getIssueType(inno, l10n) {
         ? l10n.editors_note
         : l10n.note;
   return { type, displayType, isFeatureAtRisk };
-}
-
-/**
- * @param {string} dataNum
- * @param {*} conf
- * @param {{ isFeatureAtRisk?: boolean }} [options]
- */
-function linkToIssueTracker(dataNum, conf, { isFeatureAtRisk = false } = {}) {
-  // Set issueBase to cause issue to be linked to the external issue tracker
-  if (!isFeatureAtRisk && conf.issueBase) {
-    return html`<a href="${conf.issueBase + dataNum}" />`;
-  } else if (isFeatureAtRisk && conf.atRiskBase) {
-    return html`<a href="${conf.atRiskBase + dataNum}" />`;
-  }
 }
