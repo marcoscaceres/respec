@@ -406,33 +406,38 @@ function collectOperations(astArray) {
 }
 
 /**
- * Sets data-type on the argument vars core/dfn generated, then removes their marker.
- * Runs with an empty array when the document has no IDL, so the marker never remains.
+ * Sets data-type on the argument vars of each method dfn that the author did not type.
  * @param {any[][]} astArray parsed definitions, one array per IDL block
  */
 function annotateMethodDfnVars(astArray) {
   const containers = collectOperations(astArray);
-  const dfns = new Set(
-    [...document.querySelectorAll("var[data-method-arg]")].map(
-      varElem => varElem.parentElement
-    )
-  );
-  for (const dfn of dfns) {
-    const argVars = [...dfn.querySelectorAll("var[data-method-arg]")];
-    argVars.forEach(varElem => varElem.removeAttribute("data-method-arg"));
-    annotateMethodDfn(dfn, argVars, containers);
+  for (const dfn of document.querySelectorAll('dfn[data-dfn-type="method"]')) {
+    annotateMethodDfn(dfn, containers);
   }
 }
 
 /**
+ * Reads the method name from the first data-lt entry, or from the dfn text when data-lt has none.
  * @param {HTMLElement} dfn
- * @param {HTMLElement[]} argVars
+ * @returns {string | null}
+ */
+function methodNameOf(dfn) {
+  const pattern = /^([A-Za-z_$][A-Za-z0-9_$]*)\(/;
+  const firstLt = (dfn.dataset.lt ?? "").split("|")[0];
+  const match = pattern.exec(firstLt) ?? pattern.exec(dfn.textContent.trim());
+  return match ? match[1] : null;
+}
+
+/**
+ * @param {HTMLElement} dfn
  * @param {Map<string, Map<string, any[][]>>} containers
  */
-function annotateMethodDfn(dfn, argVars, containers) {
-  const match = /^([A-Za-z_$][A-Za-z0-9_$]*)\(/.exec(dfn.textContent.trim());
-  if (!match) return;
-  const methodName = match[1];
+function annotateMethodDfn(dfn, containers) {
+  const methodName = methodNameOf(dfn);
+  const argVars = [...dfn.querySelectorAll("var")].filter(
+    varElem => varElem.closest("dfn") === dfn
+  );
+  if (!methodName || !argVars.length) return;
   const argNames = argVars.map(varElem => varElem.textContent.trim());
   const container =
     dfn.dataset.dfnFor || dfn.closest("[data-dfn-for]")?.dataset.dfnFor || "";
@@ -474,6 +479,7 @@ function annotateMethodDfn(dfn, argVars, containers) {
   }
 
   argVars.forEach((varElem, i) => {
+    if (varElem.hasAttribute("data-type")) return;
     const types = new Set(sameNames.map(args => getDataType(args[i].idlType)));
     if (types.size === 1) {
       const [type] = types;
@@ -492,7 +498,6 @@ function annotateMethodDfn(dfn, argVars, containers) {
 export async function run() {
   const idls = document.querySelectorAll("pre.idl, pre.webidl");
   if (!idls.length) {
-    annotateMethodDfnVars([]);
     return;
   }
   const style = document.createElement("style");

@@ -1936,7 +1936,7 @@ describe("Core - WebIDL qualified method argument types", () => {
     expect(warningsFilter(doc)).toHaveSize(0);
   });
 
-  it("never leaves the data-method-arg marker on a var", async () => {
+  it("never puts a data-method-arg attribute in the output, with or without IDL", async () => {
     const body = `
       <section data-dfn-for="Geolocation" id="geo">
         <h2>Geolocation</h2>
@@ -1950,5 +1950,33 @@ describe("Core - WebIDL qualified method argument types", () => {
       </section>`;
     const doc = await makeRSDoc(makeStandardOps(null, body));
     expect(doc.querySelectorAll("[data-method-arg]")).toHaveSize(0);
+  });
+
+  it("keeps the data-type an author gave an argument with |name: type|", async () => {
+    const body = `
+      <section data-dfn-for="Geolocation" id="geo">
+        <h2>Geolocation</h2>
+        ${geolocationIdl}
+        <p><dfn id="typed">watchPosition(|successCallback: Foo|, errorCallback, options)</dfn></p>
+      </section>`;
+    const doc = await makeRSDoc(makeStandardOps(null, body));
+    const vars = doc.getElementById("typed").querySelectorAll("var");
+    expect(vars[0].dataset.type).toBe("Foo");
+    expect(vars[1].dataset.type).toBe("PositionErrorCallback");
+    expect(vars[2].dataset.type).toBe("PositionOptions");
+  });
+
+  it("types the argument vars of a method dfn that core/dfn did not rebuild", async () => {
+    const body = `
+      <section data-dfn-for="Geolocation" id="geo">
+        <h2>Geolocation</h2>
+        ${geolocationIdl}
+        <p><dfn id="own" data-lt="watchPosition()" data-dfn-type="method">watchPosition(<var>successCallback</var>, <var>errorCallback</var>, <var>options</var>)</dfn></p>
+      </section>`;
+    const doc = await makeRSDoc(makeStandardOps(null, body));
+    const vars = doc.getElementById("own").querySelectorAll("var");
+    expect(vars[0].dataset.type).toBe("PositionCallback");
+    expect(vars[1].dataset.type).toBe("PositionErrorCallback");
+    expect(vars[2].dataset.type).toBe("PositionOptions");
   });
 });
