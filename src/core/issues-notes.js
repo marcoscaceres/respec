@@ -11,6 +11,7 @@
 // numbered to avoid involuntary clashes.
 // If the configuration has issueBase set to a non-empty string, and issues are
 // manually numbered, a link to the issue is created using issueBase and the issue number
+import { convertEdNotes } from "./issues-notes/notes.js";
 import css from "../styles/issues-notes.css.js";
 import { fetchAndStoreGithubIssues } from "./issues-notes/github-issues.js";
 import { getIntlData } from "./utils.js";
@@ -120,9 +121,5 @@ export async function run(conf) {
     headElem.querySelector("link")
   );
   handleIssues(issuesAndNotes, ghIssues, conf, l10n);
-  const ednotes = document.querySelectorAll(".ednote");
-  ednotes.forEach(ednote => {
-    ednote.classList.remove("ednote");
-    ednote.classList.add("note");
-  });
+  convertEdNotes();
 }

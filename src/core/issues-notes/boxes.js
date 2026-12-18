@@ -4,16 +4,12 @@ import { createIssueNumberGetter, linkNumberedIssue } from "./issues.js";
 import { createIssueSummaryEntry, makeIssueSectionSummary } from "./summary.js";
 import { addId } from "../utils.js";
 import { createLabelsGroup } from "./github-issues.js";
+import { getIssueType } from "./notes.js";
 import { html } from "../import-maps.js";
 
 /**
  * @typedef {import("./github-issues.js").GitHubIssue} GitHubIssue
  * @typedef {import("./summary.js").Report} Report
- *
- * @typedef {object} IssueType
- * @property {string} type
- * @property {string} displayType
- * @property {boolean} isFeatureAtRisk
  */
 
 /**
@@ -107,38 +103,4 @@ export function handleIssues(ins, ghIssues, conf, l10n) {
     l10n.issue_summary,
     l10n.no_issues_in_spec
   );
-}
-
-/**
- * @param {HTMLElement} inno
- * @param {object} l10n
- * @param {string} l10n.issue
- * @param {string} l10n.feature_at_risk
- * @param {string} l10n.warning
- * @param {string} l10n.editors_note
- * @param {string} l10n.note
- * @return {IssueType}
- */
-function getIssueType(inno, l10n) {
-  const isIssue = inno.classList.contains("issue");
-  const isWarning = inno.classList.contains("warning");
-  const isEdNote = inno.classList.contains("ednote");
-  const isFeatureAtRisk = inno.classList.contains("atrisk");
-  const type = isIssue
-    ? "issue"
-    : isWarning
-      ? "warning"
-      : isEdNote
-        ? "ednote"
-        : "note";
-  const displayType = isIssue
-    ? isFeatureAtRisk
-      ? l10n.feature_at_risk
-      : l10n.issue
-    : isWarning
-      ? l10n.warning
-      : isEdNote
-        ? l10n.editors_note
-        : l10n.note;
-  return { type, displayType, isFeatureAtRisk };
 }
