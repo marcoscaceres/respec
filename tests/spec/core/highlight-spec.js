@@ -18,6 +18,31 @@ describe("Core — Highlight", () => {
     expect(span.textContent).toBe("funkyFunction");
   });
 
+  it("highlights custom languages whose definer is a top-level function", async () => {
+    const doc = await makeRSDoc({}, "spec/core/highlight-toplevel.html");
+    const span = doc.querySelector("code.testtop span[class*=hljs]");
+    expect(span).toBeTruthy();
+    expect(span.textContent).toBe("funkyTop");
+  });
+
+  it("keeps a definer that assigns self.name working", async () => {
+    const doc = await makeRSDoc({}, "spec/core/highlight-selfassign.html");
+    const span = doc.querySelector("code.selflang span[class*=hljs]");
+    expect(span).toBeTruthy();
+    expect(span.textContent).toBe("funkySelf");
+  });
+
+  it("ignores a definer name that is not an identifier and keeps the worker running", async () => {
+    const doc = await makeRSDoc({}, "spec/core/highlight-badname.html");
+    expect(doc.querySelector("code.badname span[class*=hljs]")).toBeNull();
+    expect(doc.querySelector("code.json span[class*=hljs]")).toBeTruthy();
+  });
+
+  it("never interpolates a definer name containing code into the module", async () => {
+    const doc = await makeRSDoc({}, "spec/core/highlight-injection.html");
+    expect(doc.body.dataset.injected).toBe("false");
+  });
+
   it("shouldn't highlight idl blocks", async () => {
     const body = `
       <section><pre class=idl>
