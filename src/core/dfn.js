@@ -309,6 +309,8 @@ function processQualifiedMethodDfn(dfn) {
     dfn.append(`${methodName}(`);
     args.forEach((arg, i) => {
       const varElem = ownerDocument.createElement("var");
+      // core/webidl sets data-type and removes this marker; profiles without core/webidl keep it.
+      varElem.dataset.methodArg = "";
       varElem.textContent = arg;
       dfn.append(varElem);
       if (i < args.length - 1) {
