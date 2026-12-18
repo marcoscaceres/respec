@@ -1,6 +1,14 @@
 // ReSpec Worker
 import hljs from "./respec-highlight.js";
 
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+// Module code keeps top-level declarations private, so copy the definer onto self.
+function definerFooter(propName) {
+  if (typeof propName !== "string" || !IDENTIFIER.test(propName)) return "";
+  return `\n;if (typeof ${propName} === "function") self.${propName} = ${propName};`;
+}
+
 self.addEventListener("message", ({ data }) => {
   switch (data.action) {
     case "highlight-load-lang": {
@@ -16,7 +24,7 @@ self.addEventListener("message", ({ data }) => {
       (async () => {
         try {
           if (langScript) {
-            const blob = new Blob([langScript], {
+            const blob = new Blob([langScript + definerFooter(propName)], {
               type: "text/javascript",
             });
             const objectURL = URL.createObjectURL(blob);
