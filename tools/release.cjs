@@ -458,11 +458,13 @@ async function rollback(version, mainHead, ghPagesHead, initialBranch) {
   } catch {
     // best effort
   }
-  try {
-    await git(`tag -d "v${version}"`);
-    console.log(colors.yellow(`  Deleted tag v${version}`));
-  } catch {
-    // tag may not exist yet
+  if (version) {
+    try {
+      await git(`tag -d "v${version}"`);
+      console.log(colors.yellow(`  Deleted tag v${version}`));
+    } catch {
+      // tag may not exist yet
+    }
   }
   if (mainHead) {
     try {
